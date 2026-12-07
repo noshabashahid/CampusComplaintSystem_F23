@@ -34,18 +34,6 @@ python app.py
 
 8. Open a browser to `http://127.0.0.1:5000`
 
-## Test Logins (all dummy / development only)
-
-| Role | Username | Password |
-|---|---|---|
-| Super Admin | superadmin | Super@123 |
-| Branch Admin (Islamabad) | admin_isb | Admin@123 |
-| Branch Admin (Lahore) | admin_lhr | Admin@123 |
-| Branch Admin (Peshawar) | admin_pwr | Admin@123 |
-| Staff (IT, Islamabad) | staff_isb_it1 | Staff@123 |
-| Student (Islamabad) | student_isb1 | Student@123 |
-| Student (Lahore) | student_lhr1 | Student@123 |
-| Student (Peshawar) | student_pwr1 | Student@123 |
 
 ## Modules
 1. Branches, Admins, Users (role-based, branch-isolated via session)
