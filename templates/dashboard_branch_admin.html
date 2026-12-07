@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_pagination, render_summary_section, render_summary_chart_scripts %}
+
+{% block title %}Branch Admin Dashboard · CampusCare{% endblock %}
+{% block topbar_title %}{{ branch.branch_name if branch else 'Branch Dashboard' }}{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h2 class="page-heading">{{ branch.branch_name if branch else 'Campus Dashboard' }}</h2>
+      <p class="page-subtitle">{{ branch.city if branch else '' }} · Branch complaints, users, and SLA escalations</p>
+    </div>
+    <div class="page-actions">
+      <a href="{{ url_for('add_user') }}" class="btn btn-primary">Add Staff / Student</a>
+      <a href="{{ url_for('add_repair_cost') }}" class="btn btn-secondary">Record Repair Cost</a>
+      <form
+        method="POST"
+        action="{{ url_for('escalate_overdue_route') }}"
+        data-confirm="Escalate overdue open complaints in your branch?"
+        data-confirm-title="Escalate Overdue Complaints"
+        data-confirm-label="Escalate"
+        data-confirm-variant="primary"
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-secondary">Escalate Overdue</button>
+      </form>
+    </div>
+  </div>
+
+  {{ render_summary_section(summary, 'branchStatusChart', 'branchPriorityChart') }}
+
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Campus Complaints</h2>
+        <p class="card-subtitle">Isolated to your branch session</p>
+      </div>
+      <div class="filter-tabs" role="navigation" aria-label="Filter complaints by status">
+        <a href="{{ url_for('branch_admin_dashboard') }}" class="filter-tab {% if not status_filter %}is-active{% endif %}">All</a>
+        <a href="{{ url_for('branch_admin_dashboard', status='Open') }}" class="filter-tab {% if status_filter == 'Open' %}is-active{% endif %}">Open</a>
+        <a href="{{ url_for('branch_admin_dashboard', status='In Progress') }}" class="filter-tab {% if status_filter == 'In Progress' %}is-active{% endif %}">In Progress</a>
+        <a href="{{ url_for('branch_admin_dashboard', status='Resolved') }}" class="filter-tab {% if status_filter == 'Resolved' %}is-active{% endif %}">Resolved</a>
+      </div>
+    </div>
+
+    {% if complaints %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Student</th>
+              <th>Assigned Staff</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th class="text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in complaints %}
+              <tr>
+                <td class="mono">#{{ c.complaint_id }}</td>
+                <td><a href="{{ url_for('complaint_detail', complaint_id=c.complaint_id) }}"><strong>{{ c.title }}</strong></a></td>
+                <td>{{ c.category_name }}</td>
+                <td>{{ c.student_name }}</td>
+                <td>{{ c.staff_name or 'Unassigned' }}</td>
+                <td><span class="badge badge-{{ c.priority|lower }}">{{ c.priority }}</span></td>
+                <td>
+                  <span class="badge {% if c.status == 'Open' %}badge-open{% elif c.status == 'In Progress' %}badge-progress{% else %}badge-resolved{% endif %}">{{ c.status }}</span>
+                </td>
+                <td class="mono">{{ c.created_at.strftime('%Y-%m-%d %H:%M') if c.created_at else '—' }}</td>
+                <td class="text-right">
+                  <a href="{{ url_for('complaint_detail', complaint_id=c.complaint_id) }}" class="btn btn-secondary btn-sm">View</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {{ render_pagination(pagination, 'branch_admin_dashboard', {'status': status_filter} if status_filter else {}) }}
+    {% else %}
+      <div class="empty-state">
+        <h3 class="empty-state-title">No complaints to display</h3>
+        <p class="empty-state-desc">No campus complaints match this view yet.</p>
+        {% if status_filter %}
+          <a href="{{ url_for('branch_admin_dashboard') }}" class="btn btn-secondary">Show All Complaints</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}
+
+{% block extra_scripts %}
+  {{ render_summary_chart_scripts(summary, 'branchStatusChart', 'branchPriorityChart') }}
+{% endblock %}

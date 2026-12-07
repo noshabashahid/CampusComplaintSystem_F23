@@ -1,0 +1,180 @@
+{# Reusable macros for Pagination and Role-Scoped Summary KPIs + Charts #}
+
+{% macro render_pagination(pagination, endpoint, extra_params={}) %}
+  {% if pagination and pagination.total_pages > 1 %}
+    <div class="pagination-bar no-print">
+      <div>
+        Showing page <strong class="mono">{{ pagination.page }}</strong> of <strong class="mono">{{ pagination.total_pages }}</strong>
+        (<span class="mono">{{ pagination.total_items }}</span> total)
+      </div>
+      <div class="pagination-controls">
+        <a
+          href="{{ url_for(endpoint, page=pagination.page - 1, **extra_params) }}"
+          class="page-btn {% if not pagination.has_prev %}is-disabled{% endif %}"
+          aria-label="Previous page"
+        >Prev</a>
+
+        {% set start_p = [1, pagination.page - 2]|max %}
+        {% set end_p = [pagination.total_pages, pagination.page + 2]|min %}
+        {% for p in range(start_p, end_p + 1) %}
+          <a
+            href="{{ url_for(endpoint, page=p, **extra_params) }}"
+            class="page-btn mono {% if p == pagination.page %}is-current{% endif %}"
+          >{{ p }}</a>
+        {% endfor %}
+
+        <a
+          href="{{ url_for(endpoint, page=pagination.page + 1, **extra_params) }}"
+          class="page-btn {% if not pagination.has_next %}is-disabled{% endif %}"
+          aria-label="Next page"
+        >Next</a>
+      </div>
+    </div>
+  {% endif %}
+{% endmacro %}
+
+
+{% macro render_summary_section(summary, status_chart_id='dashStatusChart', secondary_chart_id='dashSecondaryChart') %}
+  <!-- 4 Scoped KPI Summary Cards -->
+  <section class="kpi-grid" aria-label="Dashboard Summary Metrics">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Complaints</div>
+      <div class="kpi-value">{{ summary.total_complaints }}</div>
+      <div class="kpi-meta">Scoped to your campus role</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-label">Resolved This Week</div>
+      <div class="kpi-value is-success">{{ summary.resolved_this_week }}</div>
+      <div class="kpi-meta">Last 7 days</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-label">Avg. Resolution Time</div>
+      <div class="kpi-value">
+        {% if summary.avg_resolution_hours is not none %}
+          {{ summary.avg_resolution_hours }}h
+        {% else %}
+          —
+        {% endif %}
+      </div>
+      <div class="kpi-meta">Across resolved tickets</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-label">Open High-Priority</div>
+      <div class="kpi-value {% if summary.open_high_priority > 0 %}is-danger{% endif %}">{{ summary.open_high_priority }}</div>
+      <div class="kpi-meta">High &amp; Critical active tickets</div>
+    </div>
+  </section>
+
+  <!-- Scoped Summary Charts -->
+  <section class="charts-grid cols-2" aria-label="Summary Charts">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Status Breakdown</h2>
+          <p class="card-subtitle">Active vs. resolved complaint distribution</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-container">
+          <canvas id="{{ status_chart_id }}"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">{{ summary.chart_title }}</h2>
+          <p class="card-subtitle">Live volume overview</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-container">
+          <canvas id="{{ secondary_chart_id }}"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endmacro %}
+
+
+{% macro render_summary_chart_scripts(summary, status_chart_id='dashStatusChart', secondary_chart_id='dashSecondaryChart') %}
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (typeof Chart === "undefined") return;
+      var colors = window.getCampusChartColors ? window.getCampusChartColors() : {
+        text: "#475569", grid: "rgba(15,23,42,0.08)", primary: "#2563EB", amber: "#D97706", green: "#16A34A", red: "#DC2626"
+      };
+
+      var statusCtx = document.getElementById("{{ status_chart_id }}");
+      if (statusCtx) {
+        var statusChart = new Chart(statusCtx, {
+          type: "doughnut",
+          data: {
+            labels: ["Open", "In Progress", "Resolved"],
+            datasets: [{
+              data: [
+                {{ summary.status_counts['Open'] }},
+                {{ summary.status_counts['In Progress'] }},
+                {{ summary.status_counts['Resolved'] }}
+              ],
+              backgroundColor: [colors.amber, colors.primary, colors.green],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "66%",
+            plugins: {
+              legend: {
+                position: "bottom",
+                labels: { color: colors.text, padding: 16, usePointStyle: true }
+              }
+            }
+          }
+        });
+        if (window.registerCampusChart) window.registerCampusChart(statusChart);
+      }
+
+      var secCtx = document.getElementById("{{ secondary_chart_id }}");
+      if (secCtx) {
+        var secChart = new Chart(secCtx, {
+          type: "bar",
+          data: {
+            labels: {{ summary.chart_labels|tojson }},
+            datasets: [{
+              label: "Complaints",
+              data: {{ summary.chart_values|tojson }},
+              backgroundColor: colors.primary,
+              borderRadius: 6,
+              maxBarThickness: 42
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false }
+            },
+            scales: {
+              x: {
+                ticks: { color: colors.text },
+                grid: { display: false }
+              },
+              y: {
+                beginAtZero: true,
+                ticks: { color: colors.text, precision: 0 },
+                grid: { color: colors.grid }
+              }
+            }
+          }
+        });
+        if (window.registerCampusChart) window.registerCampusChart(secChart);
+      }
+    });
+  </script>
+{% endmacro %}

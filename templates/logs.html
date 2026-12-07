@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_pagination %}
+
+{% block title %}Audit Logs · CampusCare{% endblock %}
+{% block topbar_title %}Tamper-Proof Audit Logs{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h2 class="page-heading">System Audit Trail</h2>
+      <p class="page-subtitle">Append-only security and operational ledger protected by database triggers</p>
+    </div>
+  </div>
+
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Audit Events</h3>
+        <p class="card-subtitle">Entries cannot be modified or deleted by any user</p>
+      </div>
+      <div class="filter-tabs" role="navigation" aria-label="Filter logs by status">
+        <a href="{{ url_for('view_logs') }}" class="filter-tab {% if not status_filter %}is-active{% endif %}">All</a>
+        <a href="{{ url_for('view_logs', status='SUCCESS') }}" class="filter-tab {% if status_filter == 'SUCCESS' %}is-active{% endif %}">Success</a>
+        <a href="{{ url_for('view_logs', status='FAILED') }}" class="filter-tab {% if status_filter == 'FAILED' %}is-active{% endif %}">Failed</a>
+      </div>
+    </div>
+
+    {% if logs %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Timestamp</th>
+              <th>User</th>
+              <th>Campus</th>
+              <th>Action</th>
+              <th>Details</th>
+              <th>IP Address</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for l in logs %}
+              <tr>
+                <td class="mono">#{{ l.log_id }}</td>
+                <td class="mono">{{ l.log_time.strftime('%Y-%m-%d %H:%M:%S') if l.log_time else '—' }}</td>
+                <td>{{ l.username or '—' }}</td>
+                <td>{{ l.branch_name or 'System / All' }}</td>
+                <td class="mono">{{ l.action }}</td>
+                <td>{{ l.details }}</td>
+                <td class="mono">{{ l.ip_address or '—' }}</td>
+                <td>
+                  <span class="badge {% if l.status == 'SUCCESS' %}badge-success{% else %}badge-failed{% endif %}">{{ l.status }}</span>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {{ render_pagination(pagination, 'view_logs', {'status': status_filter} if status_filter else {}) }}
+    {% else %}
+      <div class="empty-state">
+        <h3 class="empty-state-title">No audit logs found</h3>
+        <p class="empty-state-desc">Security and operational events matching the selected filter will appear here.</p>
+        {% if status_filter %}
+          <a href="{{ url_for('view_logs') }}" class="btn btn-secondary">Clear Filter</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

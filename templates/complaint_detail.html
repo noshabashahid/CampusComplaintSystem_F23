@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Complaint #{{ complaint.complaint_id }} · CampusCare{% endblock %}
+{% block topbar_title %}Complaint #{{ complaint.complaint_id }}{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h2 class="page-heading">{{ complaint.title }}</h2>
+      <p class="page-subtitle">
+        {{ complaint.branch_name }} · {{ complaint.dept_name }} ({{ complaint.category_name }})
+      </p>
+    </div>
+    <div class="page-actions">
+      {% if session.get('role') == 'staff' and complaint.assigned_staff_id == session.get('user_id') %}
+        <a href="{{ url_for('update_complaint', complaint_id=complaint.complaint_id) }}" class="btn btn-primary">Update Status</a>
+      {% endif %}
+      <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+  </div>
+
+  <div class="detail-grid">
+    <!-- Left Column: Description, Resolution Notes, Follow-up Thread -->
+    <div>
+      <section class="card">
+        <div class="card-header">
+          <h3 class="card-title">Issue Details</h3>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <span class="badge badge-{{ complaint.priority|lower }}">{{ complaint.priority }}</span>
+            <span class="badge {% if complaint.status == 'Open' %}badge-open{% elif complaint.status == 'In Progress' %}badge-progress{% else %}badge-resolved{% endif %}">{{ complaint.status }}</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <p style="margin-top: 0; white-space: pre-wrap; color: var(--text-primary);">
+            {{ complaint.description or 'No additional description provided.' }}
+          </p>
+
+          {% if complaint.resolution_notes %}
+            <div style="margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-color);">
+              <div class="form-label" style="margin-bottom: 6px;">Staff Resolution Notes</div>
+              <p style="margin: 0; white-space: pre-wrap; color: var(--text-secondary);">{{ complaint.resolution_notes }}</p>
+            </div>
+          {% endif %}
+        </div>
+      </section>
+
+      <!-- Student Follow-up Notes & Comments -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Follow-Up Notes &amp; Updates</h3>
+            <p class="card-subtitle">Communication log for this complaint</p>
+          </div>
+        </div>
+        <div class="card-body">
+          {% if comments %}
+            <div class="comment-thread">
+              {% for cm in comments %}
+                <article class="comment-item">
+                  <div class="comment-header">
+                    <div>
+                      <span class="comment-author">{{ cm.author_name }}</span>
+                      <span class="comment-role">({{ cm.author_role | replace('_', ' ') | title }})</span>
+                    </div>
+                    <span class="comment-time">{{ cm.created_at.strftime('%Y-%m-%d %H:%M') if cm.created_at else '' }}</span>
+                  </div>
+                  <p class="comment-body">{{ cm.comment_text }}</p>
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p style="margin: 0 0 18px; font-size: 13.5px; color: var(--text-muted);">
+              No follow-up notes have been posted yet.
+            </p>
+          {% endif %}
+
+          {% if can_comment %}
+            <form method="POST" action="{{ url_for('add_complaint_comment', complaint_id=complaint.complaint_id) }}" class="form-grid">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <div class="form-group">
+                <label for="comment_text" class="form-label">
+                  {% if session.get('role') == 'student' %}Add a Follow-Up Note{% else %}Post a Reply{% endif %}
+                </label>
+                <textarea
+                  id="comment_text"
+                  name="comment_text"
+                  class="form-control"
+                  maxlength="1000"
+                  required
+                  placeholder="Share additional details, availability times, or status questions..."
+                ></textarea>
+                <span class="form-hint">Up to 1000 characters. Relevant staff or student will be notified automatically.</span>
+              </div>
+              <div>
+                <button type="submit" class="btn btn-primary">Post Follow-Up Note</button>
+              </div>
+            </form>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Metadata & Linked Costs -->
+    <div>
+      <section class="card">
+        <div class="card-header">
+          <h3 class="card-title">Ticket Metadata</h3>
+        </div>
+        <div class="card-body">
+          <dl class="meta-list">
+            <div class="meta-item">
+              <dt>Complaint ID</dt>
+              <dd class="mono">#{{ complaint.complaint_id }}</dd>
+            </div>
+            <div class="meta-item">
+              <dt>Reported By</dt>
+              <dd>
+                {{ complaint.student_name }}
+                {% if complaint.student_reg_no %}
+                  <span class="mono" style="color: var(--text-muted); font-size: 12.5px;">({{ complaint.student_reg_no }})</span>
+                {% endif %}
+              </dd>
+            </div>
+            <div class="meta-item">
+              <dt>Location</dt>
+              <dd>{{ complaint.location or 'Not specified' }}</dd>
+            </div>
+            <div class="meta-item">
+              <dt>Assigned Staff</dt>
+              <dd>{{ complaint.staff_name or 'Pending assignment' }}</dd>
+            </div>
+            <div class="meta-item">
+              <dt>Escalation Level</dt>
+              <dd class="mono">Level {{ complaint.escalation_level }}</dd>
+            </div>
+            <div class="meta-item">
+              <dt>Created At</dt>
+              <dd class="mono">{{ complaint.created_at.strftime('%Y-%m-%d %H:%M') if complaint.created_at else '—' }}</dd>
+            </div>
+            {% if complaint.resolved_at %}
+              <div class="meta-item">
+                <dt>Resolved At</dt>
+                <dd class="mono">{{ complaint.resolved_at.strftime('%Y-%m-%d %H:%M') }}</dd>
+              </div>
+            {% endif %}
+          </dl>
+        </div>
+      </section>
+
+      {% if session.get('role') in ('branch_admin', 'super_admin') %}
+        <section class="card">
+          <div class="card-header">
+            <h3 class="card-title">Linked Repair Costs</h3>
+          </div>
+          <div class="card-body">
+            {% if linked_costs %}
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                {% for rc in linked_costs %}
+                  <div style="display: flex; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border-color);">
+                    <div>
+                      <div style="font-size: 13.5px; font-weight: 600;">{{ rc.description }}</div>
+                      <div style="font-size: 12px; color: var(--text-muted);">{{ rc.recorded_by_name }}</div>
+                    </div>
+                    <div class="mono" style="font-weight: 700;">Rs. {{ "%.2f"|format(rc.amount) }}</div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p style="margin: 0; font-size: 13px; color: var(--text-muted);">No repair costs recorded for this ticket.</p>
+            {% endif %}
+          </div>
+        </section>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

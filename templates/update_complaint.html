@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Update Complaint #{{ complaint.complaint_id }} · CampusCare{% endblock %}
+{% block topbar_title %}Update Complaint #{{ complaint.complaint_id }}{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h2 class="page-heading">{{ complaint.title }}</h2>
+      <p class="page-subtitle">
+        Reported by {{ complaint.student_name }} · {{ complaint.category_name }} · {{ complaint.location or 'No location' }}
+      </p>
+    </div>
+    <div class="page-actions">
+      <a href="{{ url_for('complaint_detail', complaint_id=complaint.complaint_id) }}" class="btn btn-secondary">Full Thread</a>
+      <a href="{{ url_for('staff_dashboard') }}" class="btn btn-secondary">Back to Queue</a>
+    </div>
+  </div>
+
+  <div class="detail-grid">
+    <section class="card">
+      <div class="card-header">
+        <h3 class="card-title">Update Work Status</h3>
+      </div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('update_complaint', complaint_id=complaint.complaint_id) }}" class="form-grid">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="form-group">
+            <label for="status" class="form-label">Status</label>
+            <select id="status" name="status" class="form-control" required>
+              <option value="Open" {% if complaint.status == 'Open' %}selected{% endif %}>Open</option>
+              <option value="In Progress" {% if complaint.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+              <option value="Resolved" {% if complaint.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="resolution_notes" class="form-label">Resolution Notes</label>
+            <textarea id="resolution_notes" name="resolution_notes" maxlength="500" class="form-control" placeholder="Document inspection findings, replaced parts, or resolution summary...">{{ complaint.resolution_notes or '' }}</textarea>
+            <span class="form-hint">Updating this complaint notifies the student automatically.</span>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Update</button>
+            <a href="{{ url_for('staff_dashboard') }}" class="btn btn-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h3 class="card-title">Recent Student Notes</h3>
+      </div>
+      <div class="card-body">
+        <p style="margin-top: 0; font-size: 13.5px; color: var(--text-secondary); white-space: pre-wrap;">{{ complaint.description or 'No description provided.' }}</p>
+
+        {% if comments %}
+          <div class="comment-thread" style="margin-top: 16px; margin-bottom: 0;">
+            {% for cm in comments %}
+              <div class="comment-item">
+                <div class="comment-header">
+                  <span class="comment-author">{{ cm.full_name }}</span>
+                  <span class="comment-time">{{ cm.created_at.strftime('%Y-%m-%d %H:%M') if cm.created_at else '' }}</span>
+                </div>
+                <p class="comment-body">{{ cm.comment_text }}</p>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p style="margin: 14px 0 0; font-size: 13px; color: var(--text-muted);">No student follow-up notes yet.</p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+{% endblock %}

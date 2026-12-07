@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Record Repair Cost · CampusCare{% endblock %}
+{% block topbar_title %}Record Repair Cost{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h2 class="page-heading">Log Maintenance Expense</h2>
+      <p class="page-subtitle">Attach a verified repair cost to a complaint in your campus</p>
+    </div>
+    <div class="page-actions">
+      <a href="{{ url_for('repair_costs') }}" class="btn btn-secondary">Back to Repair Costs</a>
+    </div>
+  </div>
+
+  <section class="card form-card">
+    <div class="card-header">
+      <h3 class="card-title">Expense Entry</h3>
+    </div>
+    <div class="card-body">
+      <form method="POST" action="{{ url_for('add_repair_cost') }}" class="form-grid">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+          <label for="complaint_id" class="form-label">Complaint</label>
+          <select id="complaint_id" name="complaint_id" class="form-control" required>
+            <option value="">Choose a complaint...</option>
+            {% for c in complaints %}
+              <option value="{{ c.complaint_id }}">#{{ c.complaint_id }} — {{ c.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="description" class="form-label">Description</label>
+          <input id="description" name="description" type="text" maxlength="200" class="form-control" required placeholder="e.g. Replaced ceiling fan capacitor and wiring">
+        </div>
+
+        <div class="form-group">
+          <label for="amount" class="form-label">Amount (Rs.)</label>
+          <input id="amount" name="amount" type="number" step="0.01" min="0.01" class="form-control mono" required placeholder="0.00">
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save Cost Entry</button>
+          <a href="{{ url_for('repair_costs') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_pagination %}
+
+{% block title %}Repair Costs · CampusCare{% endblock %}
+{% block topbar_title %}Repair Costs{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h2 class="page-heading">Maintenance &amp; Repair Ledger</h2>
+      <p class="page-subtitle">
+        Total recorded expenditure in scope: <strong class="mono">Rs. {{ "%.2f"|format(total_amount or 0) }}</strong>
+      </p>
+    </div>
+    <div class="page-actions">
+      {% if session.get('role') == 'branch_admin' %}
+        <a href="{{ url_for('add_repair_cost') }}" class="btn btn-primary">Record Repair Cost</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Cost Entries</h3>
+        <p class="card-subtitle">Audited maintenance expenses linked to complaints</p>
+      </div>
+    </div>
+
+    {% if costs %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              {% if session.get('role') == 'super_admin' %}
+                <th>Campus</th>
+              {% endif %}
+              <th>Complaint</th>
+              <th>Description</th>
+              <th class="text-right">Amount (Rs.)</th>
+              <th>Recorded By</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rc in costs %}
+              <tr>
+                <td class="mono">#{{ rc.cost_id }}</td>
+                {% if session.get('role') == 'super_admin' %}
+                  <td>{{ rc.branch_name }}</td>
+                {% endif %}
+                <td>
+                  <a href="{{ url_for('complaint_detail', complaint_id=rc.complaint_id) }}"><strong>{{ rc.complaint_title }}</strong></a>
+                </td>
+                <td>{{ rc.description }}</td>
+                <td class="text-right mono">{{ "%.2f"|format(rc.amount) }}</td>
+                <td>{{ rc.recorded_by_name }}</td>
+                <td class="mono">{{ rc.recorded_at.strftime('%Y-%m-%d %H:%M') if rc.recorded_at else '—' }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {{ render_pagination(pagination, 'repair_costs') }}
+    {% else %}
+      <div class="empty-state">
+        <h3 class="empty-state-title">No repair costs recorded</h3>
+        <p class="empty-state-desc">Maintenance expenses attached to complaints will appear here for financial tracking.</p>
+        {% if session.get('role') == 'branch_admin' %}
+          <a href="{{ url_for('add_repair_cost') }}" class="btn btn-primary">Record First Cost</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

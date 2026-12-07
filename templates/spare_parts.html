@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_pagination %}
+
+{% block title %}Spare Parts Inventory · CampusCare{% endblock %}
+{% block topbar_title %}Spare Parts Stock{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h2 class="page-heading">Spare Parts Inventory</h2>
+      <p class="page-subtitle">Available maintenance supplies and unit costs</p>
+    </div>
+    <div class="page-actions">
+      <a href="{{ url_for('stock_transfers') }}" class="btn btn-secondary">View Stock Transfers</a>
+      {% if session.get('role') == 'branch_admin' %}
+        <a href="{{ url_for('request_stock_transfer') }}" class="btn btn-primary">Request Transfer</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <section class="card">
+    <div class="card-header">
+      <h3 class="card-title">Stock Levels</h3>
+    </div>
+
+    {% if parts %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              {% if session.get('role') == 'super_admin' %}
+                <th>Campus</th>
+              {% endif %}
+              <th>Part Name</th>
+              <th class="text-right">Quantity</th>
+              <th class="text-right">Unit Cost (Rs.)</th>
+              <th>Availability</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in parts %}
+              <tr>
+                <td class="mono">#{{ p.part_id }}</td>
+                {% if session.get('role') == 'super_admin' %}
+                  <td>{{ p.branch_name }}</td>
+                {% endif %}
+                <td><strong>{{ p.part_name }}</strong></td>
+                <td class="text-right mono">{{ p.quantity }}</td>
+                <td class="text-right mono">{{ "%.2f"|format(p.unit_cost) }}</td>
+                <td>
+                  {% if p.quantity == 0 %}
+                    <span class="badge badge-critical">Out of Stock</span>
+                  {% elif p.quantity <= 5 %}
+                    <span class="badge badge-open">Low Stock</span>
+                  {% else %}
+                    <span class="badge badge-resolved">In Stock</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {{ render_pagination(pagination, 'spare_parts') }}
+    {% else %}
+      <div class="empty-state">
+        <h3 class="empty-state-title">No spare parts listed</h3>
+        <p class="empty-state-desc">Spare parts inventory for your campus will appear here once stocked or transferred.</p>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

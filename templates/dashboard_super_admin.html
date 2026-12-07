@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_pagination, render_summary_section, render_summary_chart_scripts %}
+
+{% block title %}Super Admin Overview · CampusCare{% endblock %}
+{% block topbar_title %}Super Admin Overview{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h2 class="page-heading">University-Wide Operations</h2>
+      <p class="page-subtitle">Cross-campus overview, branch administration, and escalation controls</p>
+    </div>
+    <div class="page-actions">
+      <a href="{{ url_for('add_branch') }}" class="btn btn-secondary">Add Branch</a>
+      <a href="{{ url_for('add_branch_admin') }}" class="btn btn-primary">Add Branch Admin</a>
+      <form
+        method="POST"
+        action="{{ url_for('escalate_overdue_route') }}"
+        data-confirm="Escalate all overdue open complaints across every campus?"
+        data-confirm-title="Run Escalation Check"
+        data-confirm-label="Escalate Now"
+        data-confirm-variant="primary"
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-secondary">Escalate Overdue</button>
+      </form>
+    </div>
+  </div>
+
+  {{ render_summary_section(summary, 'superStatusChart', 'superBranchChart') }}
+
+  <!-- Campuses Table -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">University Campuses</h2>
+        <p class="card-subtitle">Active and inactive branches managed under this system</p>
+      </div>
+    </div>
+    {% if branches %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Campus Name</th>
+              <th>City</th>
+              <th>Address</th>
+              <th class="text-right">Complaints</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in branches %}
+              <tr>
+                <td class="mono">#{{ b.branch_id }}</td>
+                <td><strong>{{ b.branch_name }}</strong></td>
+                <td>{{ b.city }}</td>
+                <td>{{ b.address or '—' }}</td>
+                <td class="text-right mono">{{ b.complaint_count }}</td>
+                <td>
+                  {% if b.is_active %}
+                    <span class="badge badge-active">Active</span>
+                  {% else %}
+                    <span class="badge badge-inactive">Inactive</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3 class="empty-state-title">No campuses configured yet</h3>
+        <p class="empty-state-desc">Create your first campus branch to begin onboarding branch administrators, staff, and students.</p>
+        <a href="{{ url_for('add_branch') }}" class="btn btn-primary">Add First Branch</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- Paginated All-Campus Complaints -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">All Campus Complaints</h2>
+        <p class="card-subtitle">Inspect ticket progress and follow-up threads across campuses</p>
+      </div>
+      <div class="filter-tabs" role="navigation" aria-label="Filter complaints by status">
+        <a href="{{ url_for('super_admin_dashboard') }}" class="filter-tab {% if not status_filter %}is-active{% endif %}">All</a>
+        <a href="{{ url_for('super_admin_dashboard', status='Open') }}" class="filter-tab {% if status_filter == 'Open' %}is-active{% endif %}">Open</a>
+        <a href="{{ url_for('super_admin_dashboard', status='In Progress') }}" class="filter-tab {% if status_filter == 'In Progress' %}is-active{% endif %}">In Progress</a>
+        <a href="{{ url_for('super_admin_dashboard', status='Resolved') }}" class="filter-tab {% if status_filter == 'Resolved' %}is-active{% endif %}">Resolved</a>
+      </div>
+    </div>
+
+    {% if complaints %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Title</th>
+              <th>Campus</th>
+              <th>Category</th>
+              <th>Student</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th class="text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in complaints %}
+              <tr>
+                <td class="mono">#{{ c.complaint_id }}</td>
+                <td><a href="{{ url_for('complaint_detail', complaint_id=c.complaint_id) }}"><strong>{{ c.title }}</strong></a></td>
+                <td>{{ c.branch_name }}</td>
+                <td>{{ c.category_name }}</td>
+                <td>{{ c.student_name }}</td>
+                <td>
+                  <span class="badge badge-{{ c.priority|lower }}">{{ c.priority }}</span>
+                </td>
+                <td>
+                  <span class="badge {% if c.status == 'Open' %}badge-open{% elif c.status == 'In Progress' %}badge-progress{% else %}badge-resolved{% endif %}">{{ c.status }}</span>
+                </td>
+                <td class="mono">{{ c.created_at.strftime('%Y-%m-%d %H:%M') if c.created_at else '—' }}</td>
+                <td class="text-right">
+                  <a href="{{ url_for('complaint_detail', complaint_id=c.complaint_id) }}" class="btn btn-secondary btn-sm">Details</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {{ render_pagination(pagination, 'super_admin_dashboard', {'status': status_filter} if status_filter else {}) }}
+    {% else %}
+      <div class="empty-state">
+        <h3 class="empty-state-title">No matching complaints found</h3>
+        <p class="empty-state-desc">There are currently no complaints matching the selected status filter.</p>
+        {% if status_filter %}
+          <a href="{{ url_for('super_admin_dashboard') }}" class="btn btn-secondary">Clear Filter</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}
+
+{% block extra_scripts %}
+  {{ render_summary_chart_scripts(summary, 'superStatusChart', 'superBranchChart') }}
+{% endblock %}

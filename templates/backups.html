@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Database Backups · CampusCare{% endblock %}
+{% block topbar_title %}Backup &amp; Restore{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h2 class="page-heading">Database Backup &amp; Recovery</h2>
+      <p class="page-subtitle">Create manual mysqldump snapshots or restore a previous point-in-time backup</p>
+    </div>
+    <div class="page-actions">
+      <form
+        method="POST"
+        action="{{ url_for('create_backup_route') }}"
+        data-confirm="Create a full MySQL database backup right now?"
+        data-confirm-title="Create Manual Backup"
+        data-confirm-label="Create Backup"
+        data-confirm-variant="primary"
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-primary">Create Manual Backup</button>
+      </form>
+    </div>
+  </div>
+
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Backup Snapshots</h3>
+        <p class="card-subtitle">Restoring a backup replaces current database state with the selected snapshot</p>
+      </div>
+    </div>
+
+    {% if backups %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>File Name</th>
+              <th>Type</th>
+              <th>Created By</th>
+              <th class="text-right">Size (KB)</th>
+              <th>Timestamp</th>
+              <th class="text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in backups %}
+              <tr>
+                <td class="mono">{{ b.file_name }}</td>
+                <td>
+                  <span class="badge {% if b.backup_type == 'Manual' %}badge-progress{% else %}badge-neutral{% endif %}">{{ b.backup_type }}</span>
+                </td>
+                <td>{{ b.created_by or 'System' }}</td>
+                <td class="text-right mono">{{ b.size_kb if b.size_kb is not none else '—' }}</td>
+                <td class="mono">{{ b.backup_time.strftime('%Y-%m-%d %H:%M:%S') if b.backup_time else '—' }}</td>
+                <td class="text-right">
+                  <form
+                    method="POST"
+                    action="{{ url_for('restore_backup_route', file_name=b.file_name) }}"
+                    style="display: inline;"
+                    data-confirm="Restore database from '{{ b.file_name }}'? Current unsaved changes since this snapshot will be overwritten."
+                    data-confirm-title="Confirm Database Restore"
+                    data-confirm-label="Restore Backup"
+                    data-confirm-variant="danger"
+                  >
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-danger btn-sm">Restore</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3 class="empty-state-title">No backups recorded yet</h3>
+        <p class="empty-state-desc">Create a manual backup snapshot to safeguard campus records and audit history.</p>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

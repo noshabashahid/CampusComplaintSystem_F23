@@ -1,0 +1,434 @@
+/* ============================================================
+   style.css - Dark Blue Sidebar Theme (SmartCampus style)
+   Only targets base.html structure + existing elements in
+   content templates. No other template files were changed.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+   --navy-900: #0b1120;
+    --navy-dark: #0f1b2d;
+    --navy: #16243a;
+    --navy-light: #1e3252;
+    --accent: #3b82f6;
+    --accent-light: #60a5fa;
+    --bg: #f4f6fb;
+    --card-bg: #ffffff;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --success: #16a34a;
+    --success-bg: #ecfdf5;
+    --error: #dc2626;
+    --error-bg: #fef2f2;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+}
+
+/* ============== APP SHELL (Grid Layout) ============== */
+
+
+.app-shell {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    grid-template-rows: 70px 1fr;
+    grid-template-areas:
+        "sidebar topbar"
+        "sidebar main";
+    min-height: 100vh;
+}
+
+/* Guest mode (login page) - no sidebar/topbar, so collapse the grid */
+body.guest-mode .app-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr;
+    grid-template-areas: "main";
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at top left, #16243a 0%, #0f1b2d 100%);
+}
+
+body.guest-mode .main-content {
+    width: 100%;
+    max-width: 420px;
+    padding: 20px;
+}
+
+/* ============== SIDEBAR ============== */
+.sidebar {
+    grid-area: sidebar;
+    background: linear-gradient(180deg, var(--navy-dark) 0%, var(--navy) 100%);
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+.sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 24px 24px 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    margin-bottom: 16px;
+}
+
+.logo-icon {
+    font-size: 24px;
+}
+
+.logo-text {
+    font-size: 19px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 0.3px;
+}
+
+.sidebar-nav {
+    flex: 1;
+    padding: 0 14px;
+}
+
+.nav-section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #64748b;
+    margin: 20px 10px 8px 10px;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 8px;
+    color: #cbd5e1 !important;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none !important;
+    margin-bottom: 2px;
+    transition: background 0.18s ease, color 0.18s ease, padding-left 0.18s ease;
+}
+
+.nav-link:hover {
+    background: rgba(59, 130, 246, 0.15);
+    color: #fff !important;
+    padding-left: 18px;
+}
+
+.nav-icon {
+    font-size: 16px;
+    width: 20px;
+    text-align: center;
+}
+
+.sidebar-footer {
+    padding: 14px 14px 0 14px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    margin-top: 10px;
+}
+
+.logout-link {
+    color: #fca5a5 !important;
+}
+
+.logout-link:hover {
+    background: rgba(220, 38, 38, 0.15) !important;
+    color: #fecaca !important;
+}
+
+/* ============== TOP BAR ============== */
+.topbar {
+    grid-area: topbar;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    box-shadow: 0 1px 4px rgba(15, 27, 45, 0.04);
+}
+
+.topbar-search {
+    display: flex;
+    align-items: center;
+    background: #f1f5f9;
+    border-radius: 8px;
+    padding: 8px 14px;
+    width: 280px;
+    gap: 8px;
+}
+
+.topbar-search input {
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 14px;
+    width: 100%;
+    color: var(--text-muted);
+    font-family: inherit;
+}
+
+.search-icon {
+    font-size: 14px;
+    opacity: 0.6;
+}
+
+.topbar-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.profile-role {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--accent);
+    background: #eff6ff;
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+
+.profile-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--navy-light), var(--accent));
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.profile-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+/* ============== MAIN CONTENT ============== */
+.main-content {
+    grid-area: main;
+    padding: 28px;
+    overflow-y: auto;
+}
+
+.container {
+    background: var(--card-bg);
+    padding: 32px 36px;
+    border-radius: 14px;
+    box-shadow: 0 6px 24px rgba(15, 27, 45, 0.06);
+    border: 1px solid var(--border);
+}
+
+
+
+/* ============== Headings / text ============== */
+h2 {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--navy);
+    margin-top: 0;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+}
+
+h3 {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--navy-light);
+    margin-top: 28px;
+    margin-bottom: 12px;
+}
+
+p {
+    color: var(--text-muted);
+    line-height: 1.6;
+}
+
+a {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+a:hover {
+    color: var(--accent-light);
+}
+
+/* ============== Flash messages ============== */
+.flash {
+    padding: 13px 18px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+    font-weight: 600;
+    font-size: 14px;
+    border-left: 4px solid transparent;
+}
+
+.flash.error {
+    background: var(--error-bg);
+    color: #991b1b;
+    border-left-color: var(--error);
+}
+
+.flash.success {
+    background: var(--success-bg);
+    color: #166534;
+    border-left-color: var(--success);
+}
+
+/* ============== Tables ============== */
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-top: 14px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+th {
+    background: #f8fafc;
+    color: var(--navy);
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+    padding: 13px 16px;
+    text-align: left;
+    border-bottom: 2px solid var(--border);
+}
+
+td {
+    padding: 12px 16px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+tbody tr:nth-child(even) {
+    background-color: #fafbfc;
+}
+
+tbody tr:hover {
+    background-color: #eff6ff;
+}
+
+/* ============== Badges ============== */
+.badge {
+    padding: 5px 13px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    color: #fff;
+}
+
+.badge.Open {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+.badge.InProgress, .badge.Resolved {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+}
+
+/* ============== Forms ============== */
+label {
+    display: block;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--text);
+    margin-bottom: 6px;
+    margin-top: 16px;
+}
+
+input[type=text],
+input[type=password],
+select {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #f8fafc;
+    color: var(--text);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+input[type=text]:focus,
+input[type=password]:focus,
+select:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+}
+
+/* ============== Buttons ============== */
+button {
+    background: linear-gradient(135deg, var(--navy-light), var(--navy));
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 14px;
+    box-shadow: 0 4px 12px rgba(15, 27, 45, 0.2);
+    transition: all 0.2s ease;
+}
+
+button:hover {
+    background: linear-gradient(135deg, var(--accent), var(--accent-light));
+    box-shadow: 0 6px 18px rgba(59, 130, 246, 0.3);
+    transform: translateY(-2px);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+/* ============== Responsive ============== */
+@media (max-width: 900px) {
+    .app-shell {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "topbar"
+            "main";
+    }
+    .sidebar {
+        display: none;
+    }
+    .topbar-search {
+        display: none;
+    }
+}

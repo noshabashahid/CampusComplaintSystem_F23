@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Add Branch Admin · CampusCare{% endblock %}
+{% block topbar_title %}Add Branch Admin{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h2 class="page-heading">Create Branch Administrator</h2>
+      <p class="page-subtitle">Assign an administrator to manage users, inventory, and tickets for a single campus</p>
+    </div>
+    <div class="page-actions">
+      <a href="{{ url_for('super_admin_dashboard') }}" class="btn btn-secondary">Back to Overview</a>
+    </div>
+  </div>
+
+  <section class="card form-card">
+    <div class="card-header">
+      <h3 class="card-title">Administrator Account</h3>
+    </div>
+    <div class="card-body">
+      <form method="POST" action="{{ url_for('add_branch_admin') }}" class="form-grid">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+          <label for="branch_id" class="form-label">Assigned Campus</label>
+          <select id="branch_id" name="branch_id" class="form-control" required>
+            <option value="">Choose an active branch...</option>
+            {% for b in branches %}
+              <option value="{{ b.branch_id }}">{{ b.branch_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-grid cols-2">
+          <div class="form-group">
+            <label for="full_name" class="form-label">Full Name</label>
+            <input id="full_name" name="full_name" type="text" maxlength="80" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="username" class="form-label">Username</label>
+            <input id="username" name="username" type="text" maxlength="50" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="form-grid cols-2">
+          <div class="form-group">
+            <label for="email" class="form-label">Email</label>
+            <input id="email" name="email" type="email" maxlength="100" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="password" class="form-label">Initial Password</label>
+            <input id="password" name="password" type="password" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Create Branch Admin</button>
+          <a href="{{ url_for('super_admin_dashboard') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </section>
+{% endblock %}

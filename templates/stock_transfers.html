@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_pagination %}
+
+{% block title %}Stock Transfers · CampusCare{% endblock %}
+{% block topbar_title %}Cross-Campus Stock Transfers{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h2 class="page-heading">Stock Transfers</h2>
+      <p class="page-subtitle">Atomic cross-campus inventory requests and approvals</p>
+    </div>
+    <div class="page-actions">
+      <a href="{{ url_for('spare_parts') }}" class="btn btn-secondary">Spare Parts Stock</a>
+      {% if session.get('role') == 'branch_admin' %}
+        <a href="{{ url_for('request_stock_transfer') }}" class="btn btn-primary">Request Transfer</a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if pending_to_approve %}
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Pending Incoming Approvals</h3>
+          <p class="card-subtitle">Requests from other campuses awaiting stock release from your branch</p>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Transfer</th>
+              <th>Part Name</th>
+              <th class="text-right">Qty</th>
+              <th>Destination Campus</th>
+              <th>Requested By</th>
+              <th>Date</th>
+              <th class="text-right">Decision</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for pt in pending_to_approve %}
+              <tr>
+                <td class="mono">#{{ pt.transfer_id }}</td>
+                <td><strong>{{ pt.part_name }}</strong></td>
+                <td class="text-right mono">{{ pt.quantity }}</td>
+                <td>{{ pt.to_branch }}</td>
+                <td>{{ pt.requested_by_name }}</td>
+                <td class="mono">{{ pt.requested_at.strftime('%Y-%m-%d %H:%M') if pt.requested_at else '—' }}</td>
+                <td class="text-right" style="white-space: nowrap;">
+                  <form
+                    method="POST"
+                    action="{{ url_for('approve_stock_transfer', transfer_id=pt.transfer_id) }}"
+                    style="display: inline;"
+                    data-confirm="Approve transfer #{{ pt.transfer_id }} and deduct {{ pt.quantity }}x '{{ pt.part_name }}' from your stock?"
+                    data-confirm-title="Approve Stock Transfer"
+                    data-confirm-label="Approve &amp; Move Stock"
+                    data-confirm-variant="success"
+                  >
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                  </form>
+                  <form
+                    method="POST"
+                    action="{{ url_for('reject_stock_transfer', transfer_id=pt.transfer_id) }}"
+                    style="display: inline;"
+                    data-confirm="Reject stock transfer #{{ pt.transfer_id }}?"
+                    data-confirm-title="Reject Stock Transfer"
+                    data-confirm-label="Reject"
+                    data-confirm-variant="danger"
+                  >
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="card">
+    <div class="card-header">
+      <h3 class="card-title">Transfer History</h3>
+    </div>
+
+    {% if transfers %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Part Name</th>
+              <th class="text-right">Quantity</th>
+              <th>From Campus</th>
+              <th>To Campus</th>
+              <th>Requested By</th>
+              <th>Status</th>
+              <th>Requested At</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in transfers %}
+              <tr>
+                <td class="mono">#{{ t.transfer_id }}</td>
+                <td><strong>{{ t.part_name }}</strong></td>
+                <td class="text-right mono">{{ t.quantity }}</td>
+                <td>{{ t.from_branch }}</td>
+                <td>{{ t.to_branch }}</td>
+                <td>{{ t.requested_by_name }}</td>
+                <td>
+                  <span class="badge {% if t.status == 'Completed' %}badge-completed{% elif t.status == 'Rejected' %}badge-rejected{% else %}badge-requested{% endif %}">{{ t.status }}</span>
+                </td>
+                <td class="mono">{{ t.requested_at.strftime('%Y-%m-%d %H:%M') if t.requested_at else '—' }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {{ render_pagination(pagination, 'stock_transfers') }}
+    {% else %}
+      <div class="empty-state">
+        <h3 class="empty-state-title">No stock transfers yet</h3>
+        <p class="empty-state-desc">Inter-campus spare part requests and completed transfers will appear here.</p>
+        {% if session.get('role') == 'branch_admin' %}
+          <a href="{{ url_for('request_stock_transfer') }}" class="btn btn-primary">Request Transfer</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

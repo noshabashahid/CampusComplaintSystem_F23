@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartCampus – Multi-Campus University Complaint and Maintenance System</title>
+  <meta
+    name="description"
+    content="Centralized complaint intake, automated staff assignment, repair cost tracking, spare parts transfers, and tamper-proof auditing across university campuses."
+  />
+
+  <!-- Google Fonts: Plus Jakarta Sans (Display), DM Sans (Body), JetBrains Mono (Tabular metrics) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ==========================================================================
+       1. Design Tokens & Theme Palette (#0f1b2d, #16243a, #3b82f6)
+       ========================================================================== */
+    :root {
+      --bg-canvas: #0f1b2d;
+      --bg-deep: #0b1423;
+      --surface: #16243a;
+      --surface-hover: #1b2c47;
+      --surface-elevated: #1e314f;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-text: #60a5fa;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-hairline: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --success-text: #4ade80;
+      --warn-text: #fbbf24;
+      --danger-text: #f87171;
+
+      --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --container-max: 1200px;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* ==========================================================================
+       2. Reset & Base Typography
+       ========================================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      letter-spacing: 0.005em;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .tabular {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ==========================================================================
+       3. Top Navigation Bar (Strict 3-Zone Contract)
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 27, 45, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      height: 68px;
+    }
+
+    /* Zone 1: Single-element brand wordmark */
+    .brand-wordmark {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Zone 2: Clean single-line navigation links */
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .main-nav a {
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 6px 0;
+      border-bottom: 1.5px solid transparent;
+      transition: color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+    }
+
+    .main-nav a:hover {
+      color: var(--text-primary);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Zone 3: Single Primary Action */
+    .header-action {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      padding: 10px 20px;
+      min-height: 40px;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background-color: var(--surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      padding: 10px 20px;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--surface-hover);
+      border-color: var(--accent);
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--surface);
+      color: var(--text-primary);
+    }
+
+    .mobile-drawer {
+      display: none;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-deep);
+      padding: 16px 24px 20px;
+    }
+
+    .mobile-drawer.is-open {
+      display: block;
+    }
+
+    .mobile-drawer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mobile-drawer-links a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .mobile-drawer-links a:hover {
+      background: var(--surface);
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       4. Hero Section
+       ========================================================================== */
+    .hero {
+      position: relative;
+      padding: 72px 0 84px;
+      border-bottom: 1px solid var(--border-hairline);
+      background:
+        radial-gradient(ellipse 75% 55% at 75% 15%, rgba(59, 130, 246, 0.12), transparent 70%),
+        var(--bg-canvas);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 48px;
+      align-items: stretch;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hero-kicker {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--accent-text);
+      margin-bottom: 16px;
+      letter-spacing: 0.01em;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.25rem, 4vw, 3.375rem);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      text-wrap: balance;
+      max-width: 18ch;
+      margin-bottom: 20px;
+    }
+
+    .hero-tagline {
+      font-size: 1.0625rem;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      max-width: 54ch;
+      margin-bottom: 32px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+
+    .btn-hero-login {
+      padding: 13px 28px;
+      min-height: 48px;
+      font-size: 1rem;
+    }
+
+    .hero-meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    /* Interactive Multi-Campus Preview Console (Self-contained focal carrier) */
+    .campus-preview {
+      background: var(--surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .preview-title {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .campus-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: var(--bg-deep);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .campus-tab {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      white-space: nowrap;
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+    }
+
+    .campus-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .campus-tab.is-active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .preview-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .preview-stat {
+      background: var(--bg-deep);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+
+    .preview-stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .preview-stat-value {
+      font-size: 1.375rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .preview-queue {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: opacity 180ms var(--ease-out);
+    }
+
+    .queue-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 14px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+    }
+
+    .queue-item-title {
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .queue-item-meta {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .queue-item-state {
+      text-align: right;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .state-progress { color: var(--accent-text); }
+    .state-escalated { color: var(--warn-text); }
+    .state-resolved { color: var(--success-text); }
+
+    .preview-footer-note {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    /* ==========================================================================
+       5. Section Primitives
+       ========================================================================== */
+    .section {
+      padding: 84px 0;
+    }
+
+    .section-deep {
+      background-color: var(--bg-deep);
+      border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .section-header {
+      max-width: 640px;
+      margin-bottom: 44px;
+    }
+
+    .section-kicker {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--accent-text);
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.625rem, 2.8vw, 2.25rem);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      text-wrap: balance;
+      margin-bottom: 14px;
+    }
+
+    .section-lead {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    /* ==========================================================================
+       6. Features Section (Asymmetric Bento Grid)
+       ========================================================================== */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      transition: border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    .feature-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-4 { grid-column: span 4; }
+    .span-6 { grid-column: span 6; }
+
+    .feature-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .feature-index {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--accent-text);
+    }
+
+    .feature-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .feature-title {
+      font-family: var(--font-display);
+      font-size: 1.1875rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .feature-desc {
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .feature-detail {
+      padding-top: 14px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       7. How It Works Section (4-Step Interactive Flow)
+       ========================================================================== */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .step-card {
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
+    }
+
+    .step-card:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .step-card.is-active {
+      background: var(--surface-elevated);
+      border-color: var(--accent);
+    }
+
+    .step-number {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--accent-text);
+    }
+
+    .step-title {
+      font-family: var(--font-display);
+      font-size: 1.0625rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .step-summary {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .step-spotlight {
+      background: var(--surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 24px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .spotlight-label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--accent-text);
+      margin-bottom: 6px;
+    }
+
+    .spotlight-text {
+      font-size: 0.96875rem;
+      color: var(--text-primary);
+      max-width: 68ch;
+    }
+
+    .spotlight-meta {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       8. Built for Universities (Role-Based Access Section)
+       ========================================================================== */
+    .roles-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    .role-selector-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .role-btn {
+      width: 100%;
+      text-align: left;
+      padding: 18px 20px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
+    }
+
+    .role-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .role-btn.is-active {
+      background: var(--surface-elevated);
+      border-color: var(--accent);
+    }
+
+    .role-btn-title {
+      font-family: var(--font-display);
+      font-size: 1.0625rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .role-btn-scope {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .role-detail-panel {
+      background: var(--surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+    }
+
+    .role-panel-kicker {
+      font-size: 0.8125rem;
+      color: var(--accent-text);
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .role-panel-heading {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+
+    .role-panel-desc {
+      font-size: 0.96875rem;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+      line-height: 1.65;
+    }
+
+    .role-capabilities {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .role-capabilities li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+    }
+
+    .role-check {
+      color: var(--accent-text);
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       9. Bottom Call-to-Action & Quiet Footer
+       ========================================================================== */
+    .cta-band {
+      padding: 72px 0;
+      border-top: 1px solid var(--border-hairline);
+      background:
+        radial-gradient(ellipse 60% 80% at 50% 100%, rgba(59, 130, 246, 0.12), transparent 70%),
+        var(--bg-deep);
+    }
+
+    .cta-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 36px 40px;
+    }
+
+    .cta-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.375rem, 2.5vw, 1.875rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      text-wrap: balance;
+    }
+
+    .cta-subtitle {
+      font-size: 0.96875rem;
+      color: var(--text-secondary);
+      max-width: 56ch;
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+      padding: 28px 0;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer-copy {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .footer-links a:hover {
+      color: var(--text-primary);
+    }
+
+    /* Subtle Scroll Reveal (zero-latency fallback) */
+    .reveal {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
+    }
+
+    .reveal.is-waiting {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+
+    /* ==========================================================================
+       10. Responsive Breakpoints & Reduced Motion
+       ========================================================================== */
+    @media (max-width: 1024px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+
+      .span-7,
+      .span-5,
+      .span-4,
+      .span-6 {
+        grid-column: span 6;
+      }
+
+      .steps-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .roles-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .header-inner {
+        height: 60px;
+        gap: 16px;
+      }
+
+      .main-nav {
+        display: none;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .hero {
+        padding: 48px 0 56px;
+      }
+
+      .section {
+        padding: 56px 0;
+      }
+
+      .bento-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .span-7,
+      .span-5,
+      .span-4,
+      .span-6 {
+        grid-column: span 1;
+      }
+
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .preview-summary {
+        grid-template-columns: 1fr;
+      }
+
+      .cta-box {
+        padding: 28px 24px;
+      }
+
+      .btn-hero-login,
+      .hero-actions .btn-secondary {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+      .reveal.is-waiting {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ======================================================================
+       Top Navigation Bar (3-Zone Contract: Wordmark — Links — Primary CTA)
+       ====================================================================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="brand-wordmark">SmartCampus</a>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#roles">Built for Universities</a>
+      </nav>
+
+      <div class="header-action">
+        <a href="/login" class="btn-primary">Login</a>
+        <button
+          type="button"
+          class="mobile-menu-btn"
+          id="mobileMenuBtn"
+          aria-expanded="false"
+          aria-controls="mobileDrawer"
+          aria-label="Toggle navigation menu"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <nav class="mobile-drawer-links" aria-label="Mobile navigation">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#roles">Built for Universities</a>
+        <a href="/login">Sign in to Portal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ====================================================================
+         1. Hero Section
+         ==================================================================== -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="hero-kicker">Multi-Campus University Operations</p>
+          <h1 class="hero-title">Manage complaints and maintenance across every campus from one system.</h1>
+          <p class="hero-tagline">
+            SmartCampus unifies student facility reporting, load-balanced technician assignment, repair cost tracking, and inter-campus spare parts transfers—with strict branch isolation for every university campus.
+          </p>
+
+          <div class="hero-actions">
+            <a href="/login" class="btn-primary btn-hero-login">
+              <span>Login to Dashboard</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+            </a>
+            <a href="#how-it-works" class="btn-secondary">See How It Works</a>
+          </div>
+
+          <div class="hero-meta-line">
+            <span>Session-Isolated Campuses</span>
+            <span aria-hidden="true">&middot;</span>
+            <span>Auto-Escalation Rules</span>
+            <span aria-hidden="true">&middot;</span>
+            <span>Tamper-Proof Audit Trail</span>
+          </div>
+        </div>
+
+        <!-- Interactive Multi-Campus Queue Preview (Purely client-side visual showcase) -->
+        <aside class="campus-preview" aria-label="Interactive multi-campus queue preview">
+          <div class="preview-header">
+            <span class="preview-title">Campus Maintenance Snapshot</span>
+            <div class="campus-tabs" role="tablist" aria-label="Select campus preview">
+              <button type="button" class="campus-tab is-active" data-campus="main" role="tab" aria-selected="true">Main Campus</button>
+              <button type="button" class="campus-tab" data-campus="north" role="tab" aria-selected="false">Engineering</button>
+              <button type="button" class="campus-tab" data-campus="south" role="tab" aria-selected="false">Medical</button>
+            </div>
+          </div>
+
+          <div class="preview-summary">
+            <div class="preview-stat">
+              <div class="preview-stat-label">Open Tickets</div>
+              <div class="preview-stat-value tabular" id="statOpen">14</div>
+            </div>
+            <div class="preview-stat">
+              <div class="preview-stat-label">Escalated</div>
+              <div class="preview-stat-value tabular" id="statEscalated">2</div>
+            </div>
+            <div class="preview-stat">
+              <div class="preview-stat-label">Avg. Resolution</div>
+              <div class="preview-stat-value tabular" id="statAvg">5.4h</div>
+            </div>
+          </div>
+
+          <div class="preview-queue" id="previewQueue">
+            <!-- Populated by script for clean interactive switching -->
+          </div>
+
+          <div class="preview-footer-note">
+            <span>Branch-scoped view</span>
+            <span class="tabular" id="previewDeptNote">3 active departments</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         2. Features Section (Asymmetric Bento Grid)
+         ==================================================================== -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-header reveal">
+          <p class="section-kicker">Core Capabilities</p>
+          <h2 class="section-title">Everything required to coordinate maintenance across university branches.</h2>
+          <p class="section-lead">
+            Built around campus-level data isolation, automated routing, and financial accountability from intake to resolution.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="feature-card span-7 reveal">
+            <div>
+              <div class="feature-top">
+                <span class="feature-index tabular">01</span>
+                <span class="feature-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 21h18"></path>
+                    <path d="M5 21V7l8-4v18"></path>
+                    <path d="M19 21V11l-6-4"></path>
+                    <path d="M9 9v.01"></path>
+                    <path d="M9 12v.01"></path>
+                    <path d="M9 15v.01"></path>
+                    <path d="M9 18v.01"></path>
+                  </svg>
+                </span>
+              </div>
+              <h3 class="feature-title">Multi-Campus Branch Management</h3>
+              <p class="feature-desc">
+                Operate any number of university campuses under one unified deployment. Every complaint, user account, repair invoice, and inventory record is bound strictly to the authenticated user's session branch.
+              </p>
+            </div>
+            <div class="feature-detail">
+              Session-enforced branch isolation &middot; Centralized Super Admin oversight
+            </div>
+          </article>
+
+          <article class="feature-card span-5 reveal">
+            <div>
+              <div class="feature-top">
+                <span class="feature-index tabular">02</span>
+                <span class="feature-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2v4"></path>
+                    <path d="m16.2 7.8 2.9-2.9"></path>
+                    <path d="M18 12h4"></path>
+                    <path d="m16.2 16.2 2.9 2.9"></path>
+                    <path d="M12 18v4"></path>
+                    <path d="m4.9 19.1 2.9-2.9"></path>
+                    <path d="M2 12h4"></path>
+                    <path d="m4.9 4.9 2.9 2.9"></path>
+                  </svg>
+                </span>
+              </div>
+              <h3 class="feature-title">Auto-Assignment &amp; Priority Escalation</h3>
+              <p class="feature-desc">
+                New complaints route automatically to the active technician with the lowest open workload in that department. Unresolved items past their category deadline escalate automatically.
+              </p>
+            </div>
+            <div class="feature-detail">
+              Workload balancing &middot; Background SLA escalation checks
+            </div>
+          </article>
+
+          <article class="feature-card span-4 reveal">
+            <div>
+              <div class="feature-top">
+                <span class="feature-index tabular">03</span>
+                <span class="feature-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="20" height="14" x="2" y="5" rx="2"></rect>
+                    <line x1="2" x2="22" y1="10" y2="10"></line>
+                  </svg>
+                </span>
+              </div>
+              <h3 class="feature-title">Finance &amp; Repair Costs</h3>
+              <p class="feature-desc">
+                Log itemized repair expenses against individual complaints and track maintenance spending per campus for transparent budgeting.
+              </p>
+            </div>
+            <div class="feature-detail">
+              Per-ticket cost records &middot; Branch expenditure reports
+            </div>
+          </article>
+
+          <article class="feature-card span-4 reveal">
+            <div>
+              <div class="feature-top">
+                <span class="feature-index tabular">04</span>
+                <span class="feature-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m7.5 4.27 9 5.15"></path>
+                    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
+                    <path d="m3.3 7 8.7 5 8.7-5"></path>
+                    <path d="M12 22V12"></path>
+                  </svg>
+                </span>
+              </div>
+              <h3 class="feature-title">Spare Parts &amp; Stock Transfers</h3>
+              <p class="feature-desc">
+                Monitor spare part quantities at each branch and process cross-campus stock requests inside atomic database transactions with rollback safety.
+              </p>
+            </div>
+            <div class="feature-detail">
+              Approval workflow &middot; Transactional inventory updates
+            </div>
+          </article>
+
+          <article class="feature-card span-4 reveal">
+            <div>
+              <div class="feature-top">
+                <span class="feature-index tabular">05</span>
+                <span class="feature-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path>
+                    <path d="m9 12 2 2 4-4"></path>
+                  </svg>
+                </span>
+              </div>
+              <h3 class="feature-title">Tamper-Proof Audit Logs</h3>
+              <p class="feature-desc">
+                Every login, user creation, repair cost, and stock transfer is logged with IP and timestamp—protected by database triggers against edits or deletion.
+              </p>
+            </div>
+            <div class="feature-detail">
+              Append-only log table &middot; Restricted DB permissions
+            </div>
+          </article>
+
+          <article class="feature-card span-6 reveal">
+            <div>
+              <div class="feature-top">
+                <span class="feature-index tabular">06</span>
+                <span class="feature-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                    <path d="M3 5v14a9 3 0 0 0 18 0V5"></path>
+                    <path d="M3 12a9 3 0 0 0 18 0"></path>
+                  </svg>
+                </span>
+              </div>
+              <h3 class="feature-title">Automatic &amp; On-Demand Backups</h3>
+              <p class="feature-desc">
+                Protect institutional records with scheduled daily database snapshots and one-click manual backup or point-in-time restoration from the Super Admin console.
+              </p>
+            </div>
+            <div class="feature-detail">
+              Daily background snapshots &middot; Verified restore history
+            </div>
+          </article>
+
+          <article class="feature-card span-6 reveal">
+            <div>
+              <div class="feature-top">
+                <span class="feature-index tabular">07</span>
+                <span class="feature-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                  </svg>
+                </span>
+              </div>
+              <h3 class="feature-title">Hardened Security Controls</h3>
+              <p class="feature-desc">
+                Built with CSRF token verification, PBKDF2 password hashing, automatic account lockouts after repeated failed logins, and parameterized SQL queries across every route.
+              </p>
+            </div>
+            <div class="feature-detail">
+              Brute-force lockout &middot; Strict server-side authorization
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         3. How It Works Section (4 Simple Steps)
+         ==================================================================== -->
+    <section class="section section-deep" id="how-it-works">
+      <div class="container">
+        <div class="section-header reveal">
+          <p class="section-kicker">Workflow</p>
+          <h2 class="section-title">How a campus complaint moves from report to resolution.</h2>
+          <p class="section-lead">
+            Select any stage below to inspect how SmartCampus handles routing, accountability, and closure.
+          </p>
+        </div>
+
+        <div class="steps-grid" role="tablist" aria-label="Complaint lifecycle steps">
+          <button type="button" class="step-card is-active" data-step="0" role="tab" aria-selected="true">
+            <span class="step-number tabular">01</span>
+            <h3 class="step-title">Submit a Complaint</h3>
+            <p class="step-summary">A student selects a maintenance category, adds the campus location, and submits the issue.</p>
+          </button>
+
+          <button type="button" class="step-card" data-step="1" role="tab" aria-selected="false">
+            <span class="step-number tabular">02</span>
+            <h3 class="step-title">Auto-Assigned to Staff</h3>
+            <p class="step-summary">The system locates the matching department and assigns the technician with the lightest open queue.</p>
+          </button>
+
+          <button type="button" class="step-card" data-step="2" role="tab" aria-selected="false">
+            <span class="step-number tabular">03</span>
+            <h3 class="step-title">Track Status &amp; SLA</h3>
+            <p class="step-summary">Students follow progress in real time while overdue complaints escalate in priority automatically.</p>
+          </button>
+
+          <button type="button" class="step-card" data-step="3" role="tab" aria-selected="false">
+            <span class="step-number tabular">04</span>
+            <h3 class="step-title">Resolved &amp; Recorded</h3>
+            <p class="step-summary">Staff close the ticket with resolution notes, while admins log repair costs and parts used.</p>
+          </button>
+        </div>
+
+        <div class="step-spotlight" id="stepSpotlight" aria-live="polite">
+          <div>
+            <div class="spotlight-label" id="spotlightLabel">Step 01 &middot; Intake</div>
+            <p class="spotlight-text" id="spotlightText">
+              Students authenticate into their assigned campus portal and submit issues under predefined categories (Electrical, Plumbing, IT &amp; Networking, or Facilities). The branch ID is derived solely from their login session.
+            </p>
+          </div>
+          <span class="spotlight-meta" id="spotlightActor">Actor: Student</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         4. Built for Universities (Role-Based Access)
+         ==================================================================== -->
+    <section class="section" id="roles">
+      <div class="container">
+        <div class="section-header reveal">
+          <p class="section-kicker">Built for Universities</p>
+          <h2 class="section-title">Role-based access tailored to every tier of campus administration.</h2>
+          <p class="section-lead">
+            Four distinct user roles ensure everyone sees the exact tools and campus records appropriate for their responsibility.
+          </p>
+        </div>
+
+        <div class="roles-layout">
+          <div class="role-selector-list" role="tablist" aria-label="University user roles">
+            <button type="button" class="role-btn is-active" data-role="super_admin" role="tab" aria-selected="true">
+              <div>
+                <div class="role-btn-title">Super Admin</div>
+                <div class="role-btn-scope">All university campuses &amp; system governance</div>
+              </div>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6"></path>
+              </svg>
+            </button>
+
+            <button type="button" class="role-btn" data-role="branch_admin" role="tab" aria-selected="false">
+              <div>
+                <div class="role-btn-title">Branch Admin</div>
+                <div class="role-btn-scope">Single-campus operations, costs &amp; inventory</div>
+              </div>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6"></path>
+              </svg>
+            </button>
+
+            <button type="button" class="role-btn" data-role="staff" role="tab" aria-selected="false">
+              <div>
+                <div class="role-btn-title">Staff</div>
+                <div class="role-btn-scope">Department maintenance queue &amp; field updates</div>
+              </div>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6"></path>
+              </svg>
+            </button>
+
+            <button type="button" class="role-btn" data-role="student" role="tab" aria-selected="false">
+              <div>
+                <div class="role-btn-title">Student</div>
+                <div class="role-btn-scope">Complaint submission &amp; live status tracking</div>
+              </div>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div class="role-detail-panel" id="roleDetailPanel" aria-live="polite">
+            <div class="role-panel-kicker" id="roleKicker">University-Wide Oversight</div>
+            <h3 class="role-panel-heading" id="roleHeading">Super Admin</h3>
+            <p class="role-panel-desc" id="roleDesc">
+              Manages the university network as a whole—onboarding new campus branches, appointing branch administrators, reviewing cross-campus analytics, and safeguarding system integrity.
+            </p>
+            <ul class="role-capabilities" id="roleCapabilities">
+              <li>
+                <svg class="role-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>Create and manage campus branches and assign Branch Admins</span>
+              </li>
+              <li>
+                <svg class="role-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>Inspect cross-campus repair costs, resolution averages, and stock transfers</span>
+              </li>
+              <li>
+                <svg class="role-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>Review immutable audit logs and trigger or restore database backups</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         5. Final Login CTA Band
+         ==================================================================== -->
+    <section class="cta-band">
+      <div class="container">
+        <div class="cta-box reveal">
+          <div>
+            <h2 class="cta-title">Ready to access your campus portal?</h2>
+            <p class="cta-subtitle">
+              Sign in with your university credentials to submit a maintenance request, manage branch operations, or review campus reports.
+            </p>
+          </div>
+          <a href="/login" class="btn-primary btn-hero-login">Login to SmartCampus</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       Quiet Footer
+       ====================================================================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-copy">
+        &copy; 2026 SmartCampus &ndash; Multi-Campus University Complaint and Maintenance System.
+      </p>
+      <div class="footer-links">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#roles">Roles</a>
+        <a href="/login">Login</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // ------------------------------------------------------------------
+      // 1. Mobile Navigation Drawer Toggle
+      // ------------------------------------------------------------------
+      const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+      const mobileDrawer = document.getElementById("mobileDrawer");
+
+      if (mobileMenuBtn && mobileDrawer) {
+        mobileMenuBtn.addEventListener("click", function () {
+          const isOpen = mobileDrawer.classList.toggle("is-open");
+          mobileMenuBtn.setAttribute("aria-expanded", String(isOpen));
+        });
+
+        mobileDrawer.querySelectorAll("a").forEach(function (link) {
+          link.addEventListener("click", function () {
+            mobileDrawer.classList.remove("is-open");
+            mobileMenuBtn.setAttribute("aria-expanded", "false");
+          });
+        });
+
+        document.addEventListener("keydown", function (event) {
+          if (event.key === "Escape" && mobileDrawer.classList.contains("is-open")) {
+            mobileDrawer.classList.remove("is-open");
+            mobileMenuBtn.setAttribute("aria-expanded", "false");
+            mobileMenuBtn.focus();
+          }
+        });
+      }
+
+      // ------------------------------------------------------------------
+      // 2. Interactive Hero Multi-Campus Queue Preview (Static Demo Data)
+      // ------------------------------------------------------------------
+      const campusData = {
+        main: {
+          open: "14",
+          escalated: "2",
+          avg: "5.4h",
+          deptNote: "3 active departments",
+          items: [
+            {
+              title: "Lecture Hall B-204 AC Compressor Fault",
+              meta: "Electrical · Assigned to Tariq M.",
+              state: "In Progress",
+              stateClass: "state-progress"
+            },
+            {
+              title: "Central Library Wi-Fi Access Point Offline",
+              meta: "IT & Network · Priority High",
+              state: "Escalated",
+              stateClass: "state-escalated"
+            },
+            {
+              title: "Main Hostel Wing C Water Valve Leak",
+              meta: "Plumbing · Verified & Closed",
+              state: "Resolved",
+              stateClass: "state-resolved"
+            }
+          ]
+        },
+        north: {
+          open: "9",
+          escalated: "1",
+          avg: "4.1h",
+          deptNote: "4 active departments",
+          items: [
+            {
+              title: "Robotics Lab Three-Phase Breaker Trip",
+              meta: "Electrical · Priority Critical",
+              state: "Escalated",
+              stateClass: "state-escalated"
+            },
+            {
+              title: "CAD Studio 2 Projector Lamp Replacement",
+              meta: "Facilities · Assigned to Bilal K.",
+              state: "In Progress",
+              stateClass: "state-progress"
+            },
+            {
+              title: "Server Rack Cooling Fan Swapped",
+              meta: "IT & Network · Verified & Closed",
+              state: "Resolved",
+              stateClass: "state-resolved"
+            }
+          ]
+        },
+        south: {
+          open: "6",
+          escalated: "0",
+          avg: "3.2h",
+          deptNote: "3 active departments",
+          items: [
+            {
+              title: "Anatomy Lab Biosafety Hood Calibration",
+              meta: "Facilities · Assigned to Nadia R.",
+              state: "In Progress",
+              stateClass: "state-progress"
+            },
+            {
+              title: "Clinical Wing Corridor Emergency Lighting",
+              meta: "Electrical · Verified & Closed",
+              state: "Resolved",
+              stateClass: "state-resolved"
+            },
+            {
+              title: "Pharmacy Cold Room Sensor Battery Check",
+              meta: "IT & Network · Verified & Closed",
+              state: "Resolved",
+              stateClass: "state-resolved"
+            }
+          ]
+        }
+      };
+
+      const campusTabs = document.querySelectorAll(".campus-tab");
+      const previewQueue = document.getElementById("previewQueue");
+      const statOpen = document.getElementById("statOpen");
+      const statEscalated = document.getElementById("statEscalated");
+      const statAvg = document.getElementById("statAvg");
+      const previewDeptNote = document.getElementById("previewDeptNote");
+
+      function renderCampusPreview(campusKey) {
+        const data = campusData[campusKey];
+        if (!data || !previewQueue) return;
+
+        statOpen.textContent = data.open;
+        statEscalated.textContent = data.escalated;
+        statAvg.textContent = data.avg;
+        previewDeptNote.textContent = data.deptNote;
+
+        previewQueue.innerHTML = "";
+        data.items.forEach(function (item) {
+          const row = document.createElement("div");
+          row.className = "queue-row";
+
+          const left = document.createElement("div");
+          const title = document.createElement("div");
+          title.className = "queue-item-title";
+          title.textContent = item.title;
+
+          const meta = document.createElement("div");
+          meta.className = "queue-item-meta";
+          meta.textContent = item.meta;
+
+          left.appendChild(title);
+          left.appendChild(meta);
+
+          const state = document.createElement("div");
+          state.className = "queue-item-state " + item.stateClass;
+          state.textContent = item.state;
+
+          row.appendChild(left);
+          row.appendChild(state);
+          previewQueue.appendChild(row);
+        });
+      }
+
+      campusTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          campusTabs.forEach(function (btn) {
+            btn.classList.remove("is-active");
+            btn.setAttribute("aria-selected", "false");
+          });
+          tab.classList.add("is-active");
+          tab.setAttribute("aria-selected", "true");
+          renderCampusPreview(tab.getAttribute("data-campus"));
+        });
+      });
+
+      renderCampusPreview("main");
+
+      // ------------------------------------------------------------------
+      // 3. Interactive "How It Works" Step Spotlight
+      // ------------------------------------------------------------------
+      const stepDetails = [
+        {
+          label: "Step 01 · Intake",
+          text: "Students authenticate into their assigned campus portal and submit issues under predefined categories (Electrical, Plumbing, IT & Networking, or Facilities). The branch ID is derived solely from their login session.",
+          actor: "Actor: Student"
+        },
+        {
+          label: "Step 02 · Auto-Assignment",
+          text: "Upon submission, SmartCampus maps the complaint category to its responsible department and selects the active campus technician with the fewest open or in-progress assignments.",
+          actor: "Actor: System Scheduler"
+        },
+        {
+          label: "Step 03 · Tracking & Escalation",
+          text: "Assigned staff update ticket status from Open to In Progress. If a ticket exceeds its category's escalation threshold without resolution, a background worker automatically raises its priority level.",
+          actor: "Actor: Staff & Escalation Engine"
+        },
+        {
+          label: "Step 04 · Closure & Auditing",
+          text: "Staff record resolution notes and completion timestamps. Branch Admins attach repair costs or request spare parts from sister campuses, while every action is written to tamper-proof audit logs.",
+          actor: "Actor: Staff & Branch Admin"
+        }
+      ];
+
+      const stepCards = document.querySelectorAll(".step-card");
+      const spotlightLabel = document.getElementById("spotlightLabel");
+      const spotlightText = document.getElementById("spotlightText");
+      const spotlightActor = document.getElementById("spotlightActor");
+
+      stepCards.forEach(function (card) {
+        card.addEventListener("click", function () {
+          const idx = Number(card.getAttribute("data-step"));
+          const info = stepDetails[idx];
+          if (!info) return;
+
+          stepCards.forEach(function (c) {
+            c.classList.remove("is-active");
+            c.setAttribute("aria-selected", "false");
+          });
+          card.classList.add("is-active");
+          card.setAttribute("aria-selected", "true");
+
+          spotlightLabel.textContent = info.label;
+          spotlightText.textContent = info.text;
+          spotlightActor.textContent = info.actor;
+        });
+      });
+
+      // ------------------------------------------------------------------
+      // 4. Interactive "Built for Universities" Role Switcher
+      // ------------------------------------------------------------------
+      const roleDetails = {
+        super_admin: {
+          kicker: "University-Wide Oversight",
+          heading: "Super Admin",
+          desc: "Manages the university network as a whole—onboarding new campus branches, appointing branch administrators, reviewing cross-campus analytics, and safeguarding system integrity.",
+          capabilities: [
+            "Create and manage campus branches and assign Branch Admins",
+            "Inspect cross-campus repair costs, resolution averages, and stock transfers",
+            "Review immutable audit logs and trigger or restore database backups"
+          ]
+        },
+        branch_admin: {
+          kicker: "Campus-Scoped Management",
+          heading: "Branch Admin",
+          desc: "Oversees day-to-day maintenance within a single assigned campus. Cannot access or modify records belonging to any other university branch.",
+          capabilities: [
+            "Register campus staff and student accounts within their branch",
+            "Record itemized repair costs and trigger overdue complaint escalations",
+            "Request spare parts from other campuses or approve outgoing stock transfers"
+          ]
+        },
+        staff: {
+          kicker: "Department Execution",
+          heading: "Staff",
+          desc: "Handles maintenance tickets auto-assigned to their department queue within their home campus, keeping students informed until resolution.",
+          capabilities: [
+            "View complaints balanced by active workload and sorted by priority",
+            "Update complaint statuses through Open, In Progress, and Resolved",
+            "Document technical findings and final resolution notes"
+          ]
+        },
+        student: {
+          kicker: "Campus Self-Service",
+          heading: "Student",
+          desc: "Provides an organized channel for reporting hostel, classroom, lab, and utility issues directly to the right campus department.",
+          capabilities: [
+            "Submit categorized complaints with exact campus building and room details",
+            "Monitor priority levels and real-time progress on personal tickets",
+            "View staff resolution notes once maintenance work is completed"
+          ]
+        }
+      };
+
+      const roleBtns = document.querySelectorAll(".role-btn");
+      const roleKicker = document.getElementById("roleKicker");
+      const roleHeading = document.getElementById("roleHeading");
+      const roleDesc = document.getElementById("roleDesc");
+      const roleCapabilities = document.getElementById("roleCapabilities");
+
+      function renderRoleDetail(roleKey) {
+        const info = roleDetails[roleKey];
+        if (!info) return;
+
+        roleKicker.textContent = info.kicker;
+        roleHeading.textContent = info.heading;
+        roleDesc.textContent = info.desc;
+
+        roleCapabilities.innerHTML = "";
+        info.capabilities.forEach(function (text) {
+          const li = document.createElement("li");
+          li.innerHTML =
+            '<svg class="role-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+          const span = document.createElement("span");
+          span.textContent = text;
+          li.appendChild(span);
+          roleCapabilities.appendChild(li);
+        });
+      }
+
+      roleBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          roleBtns.forEach(function (b) {
+            b.classList.remove("is-active");
+            b.setAttribute("aria-selected", "false");
+          });
+          btn.classList.add("is-active");
+          btn.setAttribute("aria-selected", "true");
+          renderRoleDetail(btn.getAttribute("data-role"));
+        });
+      });
+
+      // ------------------------------------------------------------------
+      // 5. Progressive Scroll Reveal (Respects reduced motion)
+      // ------------------------------------------------------------------
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!prefersReducedMotion && "IntersectionObserver" in window) {
+        const revealEls = document.querySelectorAll(".reveal");
+        revealEls.forEach(function (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top > window.innerHeight * 0.92) {
+            el.classList.add("is-waiting");
+          }
+        });
+
+        const observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.remove("is-waiting");
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12 }
+        );
+
+        revealEls.forEach(function (el) {
+          if (el.classList.contains("is-waiting")) {
+            observer.observe(el);
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
